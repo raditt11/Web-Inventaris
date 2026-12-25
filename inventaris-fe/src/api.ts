@@ -1,7 +1,7 @@
 
 import type { Category, Product, ProductInput } from "./types";
 
-const BASE_URL = "http://localhost:3001";
+const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3001";
 
 export interface AiChatResponse {
   answer: string;
@@ -44,11 +44,13 @@ interface ProductFilter {
 
 export const api = {
   getCategories: () => request<Category[]>("/categories"),
+
   createCategory: (name: string) =>
     request<Category>("/categories", {
       method: "POST",
       body: JSON.stringify({ name }),
     }),
+
   deleteCategory: (id: string) =>
     request<void>(`/categories/${id}`, { method: "DELETE" }),
 
@@ -60,16 +62,19 @@ export const api = {
     const qs = params.toString();
     return request<Product[]>(`/products${qs ? `?${qs}` : ""}`);
   },
+
   createProduct: (data: ProductInput) =>
     request<Product>("/products", {
       method: "POST",
       body: JSON.stringify(data),
     }),
+
   updateProduct: (id: string, data: ProductInput) =>
     request<Product>(`/products/${id}`, {
       method: "PATCH",
       body: JSON.stringify(data),
     }),
+
   deleteProduct: (id: string) =>
     request<void>(`/products/${id}`, { method: "DELETE" }),
 
@@ -79,7 +84,6 @@ export const api = {
       body: JSON.stringify({ message }),
     }),
 
-  
   getAiAnalytics: () =>
     request<AiAnalyticsResponse>("/ai/analytics"),
 };
