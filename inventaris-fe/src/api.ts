@@ -1,11 +1,23 @@
+
 import type { Category, Product, ProductInput } from "./types";
 
 const BASE_URL = "http://localhost:3001";
 
+export interface AiChatResponse {
+  answer: string;
+}
+
+export interface AiAnalyticsResponse {
+  analysis: string;
+  generatedAt: string;
+}
+
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`, {
     ...options,
-    headers: options?.body ? { "Content-Type": "application/json" } : undefined,
+    headers: options?.body
+      ? { "Content-Type": "application/json", ...options.headers }
+      : options?.headers,
   });
 
   if (!res.ok) {
@@ -60,4 +72,14 @@ export const api = {
     }),
   deleteProduct: (id: string) =>
     request<void>(`/products/${id}`, { method: "DELETE" }),
+
+  askAi: (message: string) =>
+    request<AiChatResponse>("/ai/chat", {
+      method: "POST",
+      body: JSON.stringify({ message }),
+    }),
+
+  
+  getAiAnalytics: () =>
+    request<AiAnalyticsResponse>("/ai/analytics"),
 };
